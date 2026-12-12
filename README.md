@@ -49,11 +49,22 @@ The spatial bias works best on left-facing Pokémon. It does not locate anatomic
 
 ### Optional A/B comparison
 
-If you have a compatible local fusion adapter, put it at `models/fusion-pilot.safetensors` and restart Streamlit. The file must contain PEFT UNet LoRA weights for this base model (unprefixed keys, rank and alpha 8). The experimental weights and training images are kept local.
+The two optional local fine-tunes use PEFT UNet weights with unprefixed keys and alpha equal to rank. Restart Streamlit after installing or replacing weights. The training images and experimental adapters are kept local.
+
+| File in `models/` | Rank | Prompt shared by A and B |
+| --- | --- | --- |
+| `fusion-pilot.safetensors` | 8 | Names in selection order |
+| `fusion-10k.safetensors` | 16 | Explicit head and body roles, reversed in B head mode |
 
 Under **Training**, select **Compare A/B** to draw the same pair twice. **A · Original** keeps the standard pixel-art LoRA. **B · Fusion LoRA** adds the experimental adapter. The parents, design, seed, influence and feature prompt stay fixed. A filtered output is reported without retrying. You can also use either version alone with **Compare all**.
 
 To browse your own reference archive, set `POKEFUSION_ARCHIVE` to its path or use `dataset/fusoes.zip`. Include PNG files and a UTF-8 `index.csv` with columns `file,head,body,artist`. Use the names in the local catalog. **Show community references** displays both directions when available, with artist credits and the original PNGs. Browsing does not load the diffusion model.
+
+### Visual guidance
+
+Enable **Use both visual references** to try [IP-Adapter Plus](https://huggingface.co/h94/IP-Adapter). The first use requires the SD 1.5 adapter and CLIP vision encoder. The encoder runs on the CPU to conserve VRAM. A and B both use the same guidance setting. Start at 0.45, then check whether the result retains distinctive traits of both parents. The spatial weights follow the design setting and the influence slider.
+
+The default server keeps the Stable Diffusion image safety checker active. For a private local session, setting `POKEFUSION_LOCAL_CATALOG=1` before launch exposes a catalog-only checkbox that skips the check by default for fixed prompts. Uncheck it to restore filtering. Custom descriptions always use the checker. A fixed prompt cannot guarantee that every output is appropriate. Keep this option off on public or shared servers.
 
 ### What the comparison shows
 

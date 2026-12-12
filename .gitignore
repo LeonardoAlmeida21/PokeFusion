@@ -15,3 +15,4 @@ results/
 dataset/gen5/
 models/fusion-pilot.safetensors
 dataset/fusoes.zip
+models/fusion-10k.safetensors

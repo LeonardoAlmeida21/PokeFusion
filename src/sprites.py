@@ -13,6 +13,7 @@ from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[1]
 FUSION_ARCHIVE = Path(os.environ.get("POKEFUSION_ARCHIVE", ROOT / "dataset" / "fusoes.zip"))
+BALANCED_WEIGHTS = ROOT / "models" / "fusion-10k.safetensors"
 FUSION_WEIGHTS = ROOT / "models" / "fusion-pilot.safetensors"
 ARCHIVE = ROOT / "dataset" / "images.zip"
 GEN5 = ROOT / "dataset" / "gen5"

@@ -1,3 +1,4 @@
+import os
 import random
 from io import BytesIO
 from zipfile import BadZipFile
@@ -6,7 +7,7 @@ import streamlit as st
 from PIL import Image
 
 from src.sprites import (
-    DESIGNS, FUSION_ARCHIVE, FUSION_WEIGHTS, catalog, load_sprite, reference_fusions,
+    BALANCED_WEIGHTS, DESIGNS, FUSION_ARCHIVE, FUSION_WEIGHTS, catalog, load_sprite, reference_fusions,
 )
 
 st.set_page_config(page_title="PokéFusion", page_icon="🧬", layout="wide")
@@ -56,7 +57,11 @@ with st.sidebar:
     second = st.selectbox("Parent B", names, index=names.index("piplup"), key="second", format_func=label)
     weight = st.slider("Parent B influence (%)", 0, 100, 50, 5)
     training = "A · Original"
-    if FUSION_WEIGHTS.is_file():
+    balanced = BALANCED_WEIGHTS.is_file()
+    if balanced and FUSION_WEIGHTS.is_file():
+        weights = st.radio("Fusion weights", ["10,000 · Balanced", "320 · Pilot"], horizontal=True)
+        balanced = weights == "10,000 · Balanced"
+    if FUSION_WEIGHTS.is_file() or balanced:
         training = st.radio(
             "Training", ["A · Original", "B · Fusion LoRA", "Compare A/B"],
             help="A uses the original pixel model. B adds the local fine-tune on custom fusions.",
@@ -66,7 +71,18 @@ with st.sidebar:
         help="Blend combines colors first. A head and B head favor one parent at the top left. "
              "Remix gives the model more freedom to redraw the shape.",
     )
+    options = {}
+    if balanced:
+        options["balanced"] = True
+        st.caption("The prompt names the first parent as the head, except in B head mode.")
+    if st.checkbox("Use both visual references (IP-Adapter)", key="visual"):
+        options["visual_strength"] = st.slider("Visual guidance", 0.1, 1.0, 0.45, 0.05)
     details = st.text_input("Features to emphasize", placeholder="Optional, e.g. blue wings, flame tail", max_chars=120)
+    if os.getenv("POKEFUSION_LOCAL_CATALOG") == "1":
+        if details.strip():
+            st.caption("Image safety check active for custom descriptions.")
+        elif st.checkbox("Catalog only · skip image safety check", value=True, key="catalog_mode"):
+            options["local_catalog"] = True
     seed = st.number_input("Seed", 0, 2**32 - 1, 2028, key="seed")
     st.button("Random seed", on_click=new_seed, width="stretch")
     lore = st.checkbox("Include Pokédex entry", help="Uses Gemini and requires GOOGLE_API_KEY.")
@@ -113,15 +129,20 @@ if generate:
         with st.spinner(f"Drawing {title} · {i} of {len(runs)}"):
             try:
                 sprites[title] = engine.generate_fusion(
-                    first, second, weight / 100, seed, design, details, use_fusions=use_fusions
+                    first, second, weight / 100, seed, design, details, use_fusions=use_fusions, **options
                 )
-            except ValueError as error:
+            except (OSError, ValueError) as error:
                 st.caption(f"{title} · {error}")
     if not sprites:
         st.warning("No usable design this time. Try another design, a different seed or Compare all.")
         st.stop()
 
-    st.session_state.result = (sprites, first, second, weight, seed, details, training, mode)
+    info = "10k" if balanced else "pilot"
+    if training == "A · Original":
+        info = "head-body" if balanced else "base"
+    if "visual_strength" in options:
+        info += f" · IP {options['visual_strength']:.2f}"
+    st.session_state.result = (sprites, first, second, weight, seed, details, training, mode, info)
     st.session_state.entry = None
     if lore:
         try:
@@ -134,9 +155,9 @@ if generate:
             st.warning(str(error))
 
 if "result" in st.session_state:
-    sprites, a, b, mix, used_seed, notes, run_type, used_mode = st.session_state.result
+    sprites, a, b, mix, used_seed, notes, run_type, used_mode, info = st.session_state.result
     st.subheader(f"{label(a)} × {label(b)}")
-    st.caption(f"{run_type} · {used_mode} · {100 - mix}% A / {mix}% B · seed {used_seed}")
+    st.caption(f"{run_type} · {info} · {used_mode} · {100 - mix}% A / {mix}% B · seed {used_seed}")
     if notes:
         st.text(notes)
     for column, (design, sprite) in zip(st.columns(len(sprites)), sprites.items()):
@@ -145,7 +166,8 @@ if "result" in st.session_state:
             st.image(enlarge(sprite, 3))
             variant = design if run_type == "Compare A/B" else run_type
             method = used_mode if run_type == "Compare A/B" else design
-            filename = f"{a}-{b}-{mix}-{used_seed}-{method.replace(' ', '-')}-{variant[0]}"
+            tag = info.replace(" · IP ", "-ip")
+            filename = f"{a}-{b}-{mix}-{used_seed}-{method.replace(' ', '-')}-{variant[0]}-{tag}"
             download(sprite, filename, 1)
             download(sprite, filename, 3)
     entry = st.session_state.entry
