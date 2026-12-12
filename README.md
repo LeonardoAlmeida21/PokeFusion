@@ -47,6 +47,14 @@ Start with **Charmander × Piplup**, 50% influence, seed **2028**. Choose **B he
 
 The spatial bias works best on left-facing Pokémon. It does not locate anatomical landmarks. Both names remain in the prompt at every slider position. Use **Features to emphasize** for short visual cues such as `blue wings, flame tail`. The app samples the centers of the model's 8 × 8 pixel blocks, restores a dark outline and limits the result to 24 visible colors.
 
+### Optional A/B comparison
+
+If you have a compatible local fusion adapter, put it at `models/fusion-pilot.safetensors` and restart Streamlit. The file must contain PEFT UNet LoRA weights for this base model (unprefixed keys, rank and alpha 8). The experimental weights and training images are kept local.
+
+Under **Training**, select **Compare A/B** to draw the same pair twice. **A · Original** keeps the standard pixel-art LoRA. **B · Fusion LoRA** adds the experimental adapter. The parents, design, seed, influence and feature prompt stay fixed. A filtered output is reported without retrying. You can also use either version alone with **Compare all**.
+
+To browse your own reference archive, set `POKEFUSION_ARCHIVE` to its path or use `dataset/fusoes.zip`. Include PNG files and a UTF-8 `index.csv` with columns `file,head,body,artist`. Use the names in the local catalog. **Show community references** displays both directions when available, with artist credits and the original PNGs. Browsing does not load the diffusion model.
+
 ### What the comparison shows
 
 The gallery compares [the previous generator](https://github.com/LeonardoAlmeida21/PokeFusion/tree/77a5c76) with **one manually selected design per pair**. Both versions use the same pair, seed and 50% influence, without extra feature prompts. Across these ten pairs, the model's image filter withheld 17 of 40 attempts. Each pair had at least one result. The results describe these ten development examples only.

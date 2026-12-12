@@ -6,21 +6,29 @@ import torch
 from diffusers import DPMSolverMultistepScheduler, StableDiffusionImg2ImgPipeline
 from PIL import Image
 
-from src.sprites import DESIGNS, MODEL_SIZE, load_sprite, render_sprite
+from src.sprites import DESIGNS, FUSION_WEIGHTS, MODEL_SIZE, load_sprite, render_sprite
 
 BASE_MODEL = "stable-diffusion-v1-5/stable-diffusion-v1-5"
 SPRITE_LORA = "inmortalkaktus/pokemon-sprite-pixelart-768"
 
 
 class PokemonGenerator:
-    def __init__(self):
+    def __init__(self, *, load_pilot: bool = True):
         if not torch.cuda.is_available():
             raise RuntimeError("A CUDA GPU and a CUDA build of PyTorch are required.")
 
         self.pipe = StableDiffusionImg2ImgPipeline.from_pretrained(
             BASE_MODEL, variant="fp16", torch_dtype=torch.float16, use_safetensors=True
         )
-        self.pipe.load_lora_weights(SPRITE_LORA, weight_name="pksp768_V2-1.safetensors")
+        self.pipe.load_lora_weights(
+            SPRITE_LORA, weight_name="pksp768_V2-1.safetensors", adapter_name="pixel"
+        )
+        self.has_pilot = load_pilot and FUSION_WEIGHTS.is_file()
+        if self.has_pilot:
+            self.pipe.unet.load_lora_adapter(
+                str(FUSION_WEIGHTS.parent), weight_name=FUSION_WEIGHTS.name,
+                prefix=None, adapter_name="fusion",
+            )
         self.pipe.scheduler = DPMSolverMultistepScheduler.from_config(
             self.pipe.scheduler.config, use_karras_sigmas=True
         )
@@ -50,7 +58,7 @@ class PokemonGenerator:
     @torch.inference_mode()
     def generate_fusion(
         self, pokemon_a: str, pokemon_b: str, alpha: float = 0.5, seed: int = 1337,
-        design: str = "Blend", details: str = "",
+        design: str = "Blend", details: str = "", *, use_fusions: bool = False,
     ) -> Image.Image:
         if not 0 <= alpha <= 1 or design not in DESIGNS:
             raise ValueError("Invalid influence or design.")
@@ -62,7 +70,13 @@ class PokemonGenerator:
         if details.strip():
             prompt = f"{details.strip()}, {prompt}"
 
+        if use_fusions and not self.has_pilot:
+            raise ValueError("The optional fusion LoRA is missing. Install it and restart the app.")
         with self.lock:
+            # Switch only the extra UNet adapter, keeping the style and seed identical.
+            if self.has_pilot:
+                adapters = ["pixel", "fusion"] if use_fusions else ["pixel"]
+                self.pipe.unet.set_adapters(adapters)
             image, strength = self._starting_image(parents, alpha, design)
             result = self.pipe(
                 prompt,

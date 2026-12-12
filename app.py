@@ -1,10 +1,13 @@
 import random
 from io import BytesIO
+from zipfile import BadZipFile
 
 import streamlit as st
 from PIL import Image
 
-from src.sprites import DESIGNS, catalog, load_sprite
+from src.sprites import (
+    DESIGNS, FUSION_ARCHIVE, FUSION_WEIGHTS, catalog, load_sprite, reference_fusions,
+)
 
 st.set_page_config(page_title="PokéFusion", page_icon="🧬", layout="wide")
 
@@ -52,8 +55,14 @@ with st.sidebar:
     first = st.selectbox("Parent A", names, index=names.index("charmander"), key="first", format_func=label)
     second = st.selectbox("Parent B", names, index=names.index("piplup"), key="second", format_func=label)
     weight = st.slider("Parent B influence (%)", 0, 100, 50, 5)
+    training = "A · Original"
+    if FUSION_WEIGHTS.is_file():
+        training = st.radio(
+            "Training", ["A · Original", "B · Fusion LoRA", "Compare A/B"],
+            help="A uses the original pixel model. B adds the local fine-tune on custom fusions.",
+        )
     mode = st.selectbox(
-        "Design", [*DESIGNS, "Compare all"],
+        "Design", DESIGNS if training == "Compare A/B" else [*DESIGNS, "Compare all"],
         help="Blend combines colors first. A head and B head favor one parent at the top left. "
              "Remix gives the model more freedom to redraw the shape.",
     )
@@ -68,6 +77,25 @@ for column, name, share in [(left, first, 100 - weight), (right, second, weight)
     with column.container(border=True, horizontal_alignment="center"):
         st.image(enlarge(load_sprite(name), 2), caption=f"{label(name)} · {share}%")
 
+if FUSION_ARCHIVE.is_file() and st.toggle("Show community references"):
+    st.caption("Local artist references for the selected parents. Viewing them does not change generation.")
+    try:
+        references = reference_fusions(first, second)
+    except (OSError, BadZipFile, KeyError, UnicodeError):
+        st.warning("Could not read the local reference archive or its index.")
+    else:
+        if not references:
+            st.caption("No reference for this pair in the local archive.")
+        for column, (head, body, artist, png) in zip(st.columns(2), references):
+            with column.container(border=True, horizontal_alignment="center"):
+                st.subheader(f"{label(head)} head · {label(body)} body")
+                st.image(enlarge(Image.open(BytesIO(png)), 3))
+                st.text(f"Artist · {artist}")
+                st.download_button(
+                    "Save reference PNG", png, f"reference-{head}-{body}.png",
+                    "image/png", key=f"ref-{head}-{body}", on_click="ignore",
+                )
+
 if generate:
     designs = DESIGNS if mode == "Compare all" else [mode]
     sprites = {}
@@ -77,17 +105,23 @@ if generate:
         except Exception as error:
             st.error(f"Could not load the model. {error}")
             st.stop()
-    for i, design in enumerate(designs, 1):
-        with st.spinner(f"Drawing {design} · {i} of {len(designs)}"):
+    if training == "Compare A/B":
+        runs = [("A · Original", mode, False), ("B · Fusion LoRA", mode, True)]
+    else:
+        runs = [(d, d, training == "B · Fusion LoRA") for d in designs]
+    for i, (title, design, use_fusions) in enumerate(runs, 1):
+        with st.spinner(f"Drawing {title} · {i} of {len(runs)}"):
             try:
-                sprites[design] = engine.generate_fusion(first, second, weight / 100, seed, design, details)
+                sprites[title] = engine.generate_fusion(
+                    first, second, weight / 100, seed, design, details, use_fusions=use_fusions
+                )
             except ValueError as error:
-                st.caption(f"{design} · {error}")
+                st.caption(f"{title} · {error}")
     if not sprites:
         st.warning("No usable design this time. Try another design, a different seed or Compare all.")
         st.stop()
 
-    st.session_state.result = (sprites, first, second, weight, seed, details)
+    st.session_state.result = (sprites, first, second, weight, seed, details, training, mode)
     st.session_state.entry = None
     if lore:
         try:
@@ -100,16 +134,18 @@ if generate:
             st.warning(str(error))
 
 if "result" in st.session_state:
-    sprites, a, b, mix, used_seed, notes = st.session_state.result
+    sprites, a, b, mix, used_seed, notes, run_type, used_mode = st.session_state.result
     st.subheader(f"{label(a)} × {label(b)}")
-    st.caption(f"Last fusion · {100 - mix}% A / {mix}% B · seed {used_seed}")
+    st.caption(f"{run_type} · {used_mode} · {100 - mix}% A / {mix}% B · seed {used_seed}")
     if notes:
         st.text(notes)
     for column, (design, sprite) in zip(st.columns(len(sprites)), sprites.items()):
         with column.container(border=True, horizontal_alignment="center"):
             st.subheader(design)
             st.image(enlarge(sprite, 3))
-            filename = f"{a}-{b}-{mix}-{used_seed}-{design.lower().replace(' ', '-')}"
+            variant = design if run_type == "Compare A/B" else run_type
+            method = used_mode if run_type == "Compare A/B" else design
+            filename = f"{a}-{b}-{mix}-{used_seed}-{method.replace(' ', '-')}-{variant[0]}"
             download(sprite, filename, 1)
             download(sprite, filename, 3)
     entry = st.session_state.entry

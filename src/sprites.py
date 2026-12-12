@@ -1,8 +1,9 @@
 """Read the sprite catalog and decode the pixel grid of the 768 px LoRA."""
 
 import csv
+import os
 from functools import lru_cache
-from io import BytesIO
+from io import BytesIO, TextIOWrapper
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -11,6 +12,8 @@ from PIL import Image, ImageOps
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[1]
+FUSION_ARCHIVE = Path(os.environ.get("POKEFUSION_ARCHIVE", ROOT / "dataset" / "fusoes.zip"))
+FUSION_WEIGHTS = ROOT / "models" / "fusion-pilot.safetensors"
 ARCHIVE = ROOT / "dataset" / "images.zip"
 GEN5 = ROOT / "dataset" / "gen5"
 DESIGNS = ("Blend", "A head", "B head", "Remix")
@@ -29,6 +32,19 @@ def catalog() -> dict[str, str]:
             for path in sorted(archive.namelist())
             if path.endswith(".png")
         }
+
+
+@lru_cache(maxsize=16)
+def reference_fusions(first: str, second: str) -> list[tuple[str, str, str, bytes]]:
+    """Read both directions of a pair without unpacking the local archive."""
+    pairs = {(first, second), (second, first)}
+    with ZipFile(FUSION_ARCHIVE) as archive, archive.open("index.csv") as index:
+        matches = [
+            (row["head"], row["body"], row["artist"], archive.read(row["file"]))
+            for row in csv.DictReader(TextIOWrapper(index, encoding="utf-8-sig"))
+            if (row["head"], row["body"]) in pairs
+        ]
+    return sorted(matches, key=lambda match: match[0] != first)
 
 
 def load_sprite(name: str) -> Image.Image:

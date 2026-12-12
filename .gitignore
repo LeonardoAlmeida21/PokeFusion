@@ -13,3 +13,5 @@ results/
 *.log
 .DS_Store
 dataset/gen5/
+models/fusion-pilot.safetensors
+dataset/fusoes.zip
