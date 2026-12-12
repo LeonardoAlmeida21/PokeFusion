@@ -13,9 +13,9 @@ def build_prompt(name: str, primary: str, secondary: str | None) -> str:
 
 
 def main() -> None:
-    base_dir = Path(__file__).parent
+    base_dir = Path(__file__).resolve().parents[1]
     csv_path = base_dir / "dataset" / "pokemon_full.csv"
-    out_dir = base_dir / "outputs_txt"
+    out_dir = base_dir / "utils" / "outputs_txt"
     out_dir.mkdir(exist_ok=True)
 
     with csv_path.open(newline="", encoding="utf-8") as f:
@@ -27,7 +27,7 @@ def main() -> None:
             secondary = secondary if secondary else None
 
             prompt = build_prompt(name, primary, secondary)
-            (out_dir / f"{name}.txt").write_text(prompt, encoding="utf-8")
+            (out_dir / Path(row["filepath"]).with_suffix(".txt").name).write_text(prompt, encoding="utf-8")
 
 
 if __name__ == "__main__":

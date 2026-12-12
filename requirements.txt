@@ -1,17 +1,17 @@
-# Core AI & Training
-torch
+# Install the CUDA build of PyTorch first.
+torch>=2.6
 torchvision
-diffusers @ git+https://github.com/huggingface/diffusers.git
-transformers
-accelerate
-peft
-bitsandbytes
+diffusers==0.35.2
+transformers==4.55.4
+accelerate==1.10.1
+peft==0.17.1
+safetensors>=0.6
+numpy
+scipy
+Pillow>=10
+streamlit>=1.51,<2
 
-# Data & Interface
+# Optional Pokédex entry
 pandas
-streamlit
 python-dotenv
-Pillow
-
-# Google Gemini API
 google-generativeai

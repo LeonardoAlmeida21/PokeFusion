@@ -1,59 +1,63 @@
+"""Fuse the two sprite latents and let the existing LoRA draw the hybrid."""
+
+from threading import Lock
+
 import torch
-from diffusers import StableDiffusionPipeline
+from diffusers import DPMSolverMultistepScheduler, StableDiffusionImg2ImgPipeline
 from PIL import Image
 
+from src.sprites import ROOT, load_sprite, render_sprite
 
-BASE_MODEL = "runwayml/stable-diffusion-v1-5"
-LORA_PATH = "models/pokemon-lora" 
+BASE_MODEL = "stable-diffusion-v1-5/stable-diffusion-v1-5"
+LORA_PATH = ROOT / "models" / "pokemon-lora"
+
 
 class PokemonGenerator:
     def __init__(self):
-        self.pipe = StableDiffusionPipeline.from_pretrained(
-            BASE_MODEL, 
-            torch_dtype=torch.float16
-        )
-        
-        self.pipe.load_lora_weights(LORA_PATH)
-        self.pipe.to("cuda")
-        
-        # Memory optimization
-        self.pipe.enable_attention_slicing()
+        if not torch.cuda.is_available():
+            raise RuntimeError("A CUDA GPU and a CUDA build of PyTorch are required.")
 
-    def generate_fusion(self, pokemon_a, pokemon_b, alpha=0.5):
-        
-        # Fusion Math (Weighting)
-        # alpha 0.5 -> Weights (1.0, 1.0)
-        # alpha 0.0 -> Weights (1.5, 0.5) - A Dominates
-        # alpha 1.0 -> Weights (0.5, 1.5) - B Dominates
-        weight_a = 1.5 - alpha
-        weight_b = 0.5 + alpha
-        
-        # Prompt eng
-        prompt = (
-            f"pixel_art style, "
-            f"hybrid of ({pokemon_a}:{weight_a:.2f}) and ({pokemon_b}:{weight_b:.2f}), "
-            f"white background, simple background, 2d game sprite"
+        self.pipe = StableDiffusionImg2ImgPipeline.from_pretrained(
+            BASE_MODEL, variant="fp16", torch_dtype=torch.float16, use_safetensors=True
         )
-        
-        negative_prompt = "3d render, realistic, shadows, dark background, text, watermark, human"
-        
-        print(f"🚀 Generating Prompt: {prompt}")
-        
-        # Generate
-        image = self.pipe(
-            prompt, 
-            negative_prompt=negative_prompt, 
-            width=512, 
-            height=512,
-            num_inference_steps=40,
-            guidance_scale=8.0
-        ).images[0]
-        
-        
-        # Resize to 96x96 like original sprite
-        final_image = image.resize((96, 96), resample=Image.NEAREST)
-        
-        # Scale back up for display 
-        display_image = final_image.resize((384, 384), resample=Image.NEAREST)
-        
-        return display_image
+        self.pipe.load_lora_weights(str(LORA_PATH), weight_name="pytorch_lora_weights.safetensors")
+        self.pipe.scheduler = DPMSolverMultistepScheduler.from_config(
+            self.pipe.scheduler.config, use_karras_sigmas=True
+        )
+        self.pipe.to("cuda")
+        self.lock = Lock()  # Streamlit sessions share the scheduler.
+
+    def _mix_parents(self, first: str, second: str, alpha: float) -> torch.Tensor:
+        parents = [
+            load_sprite(name).resize((512, 512), Image.Resampling.NEAREST)
+            for name in (first, second)
+        ]
+        pixels = self.pipe.image_processor.preprocess(parents).to("cuda", torch.float16)
+        vae = self.pipe.vae
+        # Use the distribution modes so the seed only controls the redraw.
+        latents = vae.encode(pixels).latent_dist.mode() * vae.config.scaling_factor
+        return (1 - alpha) * latents[:1] + alpha * latents[1:]
+
+    @torch.inference_mode()
+    def generate_fusion(
+        self, pokemon_a: str, pokemon_b: str, alpha: float = 0.5, seed: int = 1337
+    ) -> Image.Image:
+        if not 0 <= alpha <= 1:
+            raise ValueError("Dominance must be between 0 and 1.")
+        prompt = (
+            f"pixel_art style, a single {pokemon_a} {pokemon_b} pokemon fusion, "
+            "full body, white background"
+        )
+        with self.lock:
+            result = self.pipe(
+                prompt,
+                image=self._mix_parents(pokemon_a, pokemon_b, alpha),
+                strength=0.82,
+                negative_prompt="two creatures, multiple views, cropped, text, watermark, shadow, scenery, 3d",
+                num_inference_steps=30,
+                guidance_scale=5.0,
+                generator=torch.Generator(device="cuda").manual_seed(seed),
+            )
+        if result.nsfw_content_detected and result.nsfw_content_detected[0]:
+            raise ValueError("Image filtered. Try another seed.")
+        return render_sprite(result.images[0])

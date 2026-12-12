@@ -1,115 +1,58 @@
-# 🧬 PokéFusion
+# PokéFusion
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-orange)
-![Streamlit](https://img.shields.io/badge/Streamlit-App-red)
+Choose two Pokémon, set their relative influence and download a transparent **96 × 96 PNG**. The app includes regular and shiny sprites. Image generation runs locally on an NVIDIA GPU. Gemini is optional.
 
-**PokéFusion** is a tool that creates unique Pokémon fusions using a “Two-Brain” AI architecture:
+![Eight pairs with both source sprites, the original output and the new fusion](comparison.png)
 
-1. **Visual Brain (LoRA):** Uses Stable Diffusion (v1.5) fine-tuned on pixel-art sprites to generate the fusion image.  
-2. **Narrative Brain (LLM):** Uses Google Gemini API to analyze the parents’ biology and generate a new name, appropriate typing and Pokédex entry.
+## Run locally
 
-![Demo Screenshot](Experimental_UI.png)  
+Tested with Python 3.12, PyTorch 2.6.0 + CUDA 12.6 and an RTX 4070 Laptop GPU with 8 GB of VRAM. The first fusion downloads the [Stable Diffusion 1.5 weights](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5). The repository already contains the sprite archive and LoRA.
 
-
-## 🛠️ Installation & Setup
-
-Follow these steps to set up the project on your local machine.
-
-### 1. Prerequisites
-
-- **Python 3.10+**  
-- **Git**  
-- **NVIDIA GPU (8GB VRAM recommended)**  
-
-### 2. Clone the Repository
-
-```bash
+```sh
 git clone https://github.com/LeonardoAlmeida21/PokeFusion.git
 cd PokeFusion
+python -m venv .venv
 ```
 
-### 3. Create a Virtual Environment (Recommended)
+Activate with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in a POSIX shell. Install a CUDA build of PyTorch compatible with your GPU. These are the versions used for the comparison.
 
-**Linux / macOS**
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
+```sh
+python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu126
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
 ```
 
-**Windows**
+Try **Charmander × Piplup** at 50% with seed **2028**. Keep the seed fixed while moving the slider to compare the influence of each sprite. A different seed redraws the fusion. The preview is enlarged with nearest-neighbor scaling. The download keeps the original pixel grid.
 
-```bash
-python -m venv venv
-venv\Scripts\activate
+### Optional Pokédex entry
+
+Copy `.env.example` to `.env`, set `GOOGLE_API_KEY` and enable **Include Pokédex entry**. Only this option sends the parents' names and Pokédex information to Gemini. Keep the key out of Git.
+
+## How fusion works
+
+1. Read the selected PNGs directly from `dataset/images.zip`. All 2,665 sprites are available, including 43 forms without a separate CSV entry.
+2. Encode both sprites with the Stable Diffusion VAE. At 25% influence, the initial latent is 75% of A plus 25% of B. Both names remain in the prompt, even at the ends of the slider.
+3. Redraw the combined latent with the existing sprite LoRA and a DPM-Solver scheduler. The generator uses 30 scheduled steps and 0.82 strength, giving 24 denoising steps.
+4. Remove the outer background, keep enclosed highlights, fit the creature within 80 × 80 pixels and reduce it to at most 24 visible colors on a transparent 96 × 96 canvas.
+
+## Comparison
+
+The chart shows **all eight held-out pairs**, at 50% influence with seeds 2026–2033 in row order. The original generator from [ae2196a](https://github.com/LeonardoAlmeida21/PokeFusion/tree/ae2196a) used the same SD 1.5 FP16 weights and LoRA, with the PyTorch seed reset before each call. The new generator uses the same seed for that pair. Model loading is excluded from timings.
+
+| Measure | Original | Sprite fusion |
+| --- | ---: | ---: |
+| Median generation time on this GPU | 5.58 s | 2.54 s |
+| Mean similarity to both parents | 0.656 | 0.772 |
+| Mean similarity to the less similar parent | 0.624 | 0.745 |
+
+Similarity is the cosine between [DINOv2-small](https://huggingface.co/facebook/dinov2-small) class-token embeddings. Each sprite was placed on white at 96 × 96 and resized to 224 × 224 without cropping. The lower of the two similarities increased for all eight pairs. Background and framing affect these scores. They cannot establish whether a fusion looks convincing.
+
+Detailed shapes can look busy or lose color, especially Arcanine × Gyarados. Some seeds trigger the model's image filter. If that happens, try a different seed. Results may vary across hardware and library versions.
+
+Run the catalog, rendering and interface tests without loading model weights or contacting Gemini.
+
+```sh
+python -m unittest discover -s tests -v
 ```
 
-### 4. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## 🔑 API Key Setup (Security)
-
-The Gemini API key is required for text generation.
-
-
-1. In the project root, rename `.env.example` → `.env`
-
-2. Open `.env` and paste your key:
-
-```ini
-GOOGLE_API_KEY=AIzaSy...PasteYourKeyHere
-```
-
-⚠️ *Do NOT use quotes.*  
-⚠️ *Never commit the `.env` file to Git.*
-
----
-
-
-## 🚀 Usage
-
-Launch the web interface:
-
-```bash
-streamlit run app.py
-```
-
-It will open automatically ! Have fun ! 
-
-
----
-
-## 📂 Project Structure
-
-```
-src/                # Core logic: image generation + lore generation
-utils/              # Helper scripts (CSV → .txt, processing, etc.)
-dataset/            # Master CSV + zipped training images
-models/             # Pretrained LoRA weights (you need to add these)
-app.py              # Streamlit UI
-README.md           # Project documentation
-```
-
----
-
-## 🤝 Contributing
-
-Pull requests and issues are welcome!
-
----
-
-## 📜 License
-
-
-This project is for **educational and portfolio purposes**.  
-Pokémon is a trademark of Nintendo / Creatures Inc. / GAME FREAK.
-
----
-
-
+This is an educational fan project. Pokémon and the original sprites belong to their respective rights holders.

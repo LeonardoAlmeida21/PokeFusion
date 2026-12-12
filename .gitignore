@@ -1,22 +1,14 @@
-# Ignore everything
-*
-
-# 2. keep .gitignore (obvs)
-!.gitignore
-
-!app.py
-!src/
-!src/**
-#allow only dataset csv and zip 
-!dataset/             
-!dataset/*.csv        
-!dataset/*.zip        
-!requirements.txt
-!README.md
-!utils/               
-!utils/**
-!models/
-!models/**
-!train_lora.sh        
-!.env.example 
-!Experimental_UI.png
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+.hf/
+.cache/
+dataset/images/
+utils/outputs_txt/
+models/**/checkpoint-*/
+results/
+*.log
+.DS_Store

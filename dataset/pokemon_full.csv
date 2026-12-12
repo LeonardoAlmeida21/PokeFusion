@@ -805,7 +805,7 @@ Unnamed: 0,english_name,primary_type,secondary_type,description,filepath,pokemon
 809,exploud_shiny,normal,,"In the past, people would use the loud voices of these Pokémon as a means of communication between distant cities.",exploud_shiny.png,exploud
 810,falinks,fighting,,"Five of them are troopers, and one is the brass. The brass’s orders are absolute.",falinks.png,falinks
 811,falinks_shiny,fighting,,"Five of them are troopers, and one is the brass. The brass’s orders are absolute.",falinks_shiny.png,falinks
-812,farfetch'd,normal,flying,"The stalk this Pokémon carries in its wings serves as a sword to cut down opponents. In a dire situation, the stalk can also serve as food.",/home/leo/Desktop/Projeto/dataset/images/farfetchd.png,farfetch'd
+812,farfetch'd,normal,flying,"The stalk this Pokémon carries in its wings serves as a sword to cut down opponents. In a dire situation, the stalk can also serve as food.",farfetchd.png,farfetch'd
 817,fearow,normal,flying,"A Pokémon that dates back many years. If it senses danger, it flies high and away, instantly.",fearow.png,fearow
 818,fearow_shiny,normal,flying,"A Pokémon that dates back many years. If it senses danger, it flies high and away, instantly.",fearow_shiny.png,fearow
 819,feebas,water,,"Although unattractive and unpopular, this Pokémon’s marvelous vitality has made it a subject of research.",feebas.png,feebas
@@ -822,7 +822,7 @@ Unnamed: 0,english_name,primary_type,secondary_type,description,filepath,pokemon
 830,finneon_shiny,water,,"When night falls, their pink patterns begin to shine. They’re popular with divers, so there are resorts that feed them to keep them close.",finneon_shiny.png,finneon
 831,flaaffy,electric,,"In the places on its body where fleece doesn’t grow, its skin is rubbery and doesn’t conduct electricity. Those spots are safe to touch.",flaaffy.png,flaaffy
 832,flaaffy_shiny,electric,,"In the places on its body where fleece doesn’t grow, its skin is rubbery and doesn’t conduct electricity. Those spots are safe to touch.",flaaffy_shiny.png,flaaffy
-843,flabébé,fairy,,"It’s not safe without the power of a flower, but it will keep traveling around until it finds one with the color and shape it wants.",/home/leo/Desktop/Projeto/dataset/images/flabebe.png,flabébé
+843,flabébé,fairy,,"It’s not safe without the power of a flower, but it will keep traveling around until it finds one with the color and shape it wants.",flabebe.png,flabébé
 844,flapple,grass,dragon,"It ate a sour apple, and that induced its evolution. In its cheeks, it stores an acid capable of causing chemical burns.",flapple.png,flapple
 845,flapple-gmax,grass,dragon,"It ate a sour apple, and that induced its evolution. In its cheeks, it stores an acid capable of causing chemical burns.",flapple-gmax.png,flapple
 846,flapple-gmax_shiny,grass,dragon,"It ate a sour apple, and that induced its evolution. In its cheeks, it stores an acid capable of causing chemical burns.",flapple-gmax_shiny.png,flapple
@@ -1470,7 +1470,7 @@ Unnamed: 0,english_name,primary_type,secondary_type,description,filepath,pokemon
 1492,milotic_shiny,water,,Milotic has provided inspiration to many artists. It has even been referred to as the most beautiful Pokémon of all.,milotic_shiny.png,milotic
 1493,miltank,normal,,"Miltank produces highly nutritious milk, so it’s been supporting the lives of people and other Pokémon since ancient times.",miltank.png,miltank
 1494,miltank_shiny,normal,,"Miltank produces highly nutritious milk, so it’s been supporting the lives of people and other Pokémon since ancient times.",miltank_shiny.png,miltank
-1495,mime jr.,psychic,fairy,"It mimics everyone it sees, but it puts extra effort into copying the graceful dance steps of Mr. Rime as practice.",/home/leo/Desktop/Projeto/dataset/images/mime-jr.png,mime jr.
+1495,mime jr.,psychic,fairy,"It mimics everyone it sees, but it puts extra effort into copying the graceful dance steps of Mr. Rime as practice.",mime-jr.png,mime jr.
 1498,mimikyu,ghost,fairy,"It wears a rag fashioned into a Pikachu costume in an effort to look less scary. Unfortunately, the costume only makes it creepier.",mimikyu.png,mimikyu
 1499,mimikyu_shiny,ghost,fairy,"It wears a rag fashioned into a Pikachu costume in an effort to look less scary. Unfortunately, the costume only makes it creepier.",mimikyu_shiny.png,mimikyu
 1500,minccino,normal,,The way it brushes away grime with its tail can be helpful when cleaning. But its focus on spotlessness can make cleaning more of a hassle.,minccino.png,minccino
@@ -1527,8 +1527,8 @@ Unnamed: 0,english_name,primary_type,secondary_type,description,filepath,pokemon
 1551,morpeko_shiny,electric,dark,"As it eats the seeds stored up in its pocket-like pouches, this Pokémon is not just satisfying its constant hunger. It’s also generating electricity.",morpeko_shiny.png,morpeko
 1552,mothim,bug,flying,It loves the honey of flowers and steals honey collected by Combee.,mothim.png,mothim
 1553,mothim_shiny,bug,flying,It loves the honey of flowers and steals honey collected by Combee.,mothim_shiny.png,mothim
-1560,mr. mime,psychic,fairy,The broadness of its hands may be no coincidence—many scientists believe its palms became enlarged specifically for pantomiming.,/home/leo/Desktop/Projeto/dataset/images/mr-mime.png,mr. mime
-1561,mr. rime,ice,psychic,It’s highly skilled at tap-dancing. It waves its cane of ice in time with its graceful movements.,/home/leo/Desktop/Projeto/dataset/images/mr-mime-galar.png,mr. rime
+1560,mr. mime,psychic,fairy,The broadness of its hands may be no coincidence—many scientists believe its palms became enlarged specifically for pantomiming.,mr-mime.png,mr. mime
+1561,mr. rime,ice,psychic,It’s highly skilled at tap-dancing. It waves its cane of ice in time with its graceful movements.,mr-rime.png,mr. rime
 1562,mudbray,ground,,Loads weighing up to 50 times as much as its own body weight pose no issue for this Pokémon. It’s skilled at making use of mud.,mudbray.png,mudbray
 1563,mudbray_shiny,ground,,Loads weighing up to 50 times as much as its own body weight pose no issue for this Pokémon. It’s skilled at making use of mud.,mudbray_shiny.png,mudbray
 1564,mudkip,water,,"The fin on Mudkip’s head acts as highly sensitive radar. Using this fin to sense movements of water and air, this Pokémon can determine what is taking place around it without using its eyes.",mudkip.png,mudkip
@@ -1565,8 +1565,8 @@ Unnamed: 0,english_name,primary_type,secondary_type,description,filepath,pokemon
 1595,nidoking_shiny,poison,ground,"When it goes on a rampage, it’s impossible to control. But in the presence of a Nidoqueen it’s lived with for a long time, Nidoking calms down.",nidoking_shiny.png,nidoking
 1596,nidoqueen,poison,ground,"Nidoqueen is better at defense than offense. With scales like armor, this Pokémon will shield its children from any kind of attack.",nidoqueen.png,nidoqueen
 1597,nidoqueen_shiny,poison,ground,"Nidoqueen is better at defense than offense. With scales like armor, this Pokémon will shield its children from any kind of attack.",nidoqueen_shiny.png,nidoqueen
-1602,nidoran-f,poison,,"Females are more sensitive to smells than males. While foraging, they’ll use their whiskers to check wind direction and stay downwind of predators.",/home/leo/Desktop/Projeto/dataset/images/nidoran-f.png,nidoran
-1603,nidoran-m,poison,,"The horn on a male Nidoran’s forehead contains a powerful poison. This is a very cautious Pokémon, always straining its large ears.",/home/leo/Desktop/Projeto/dataset/images/nidoran-m.png,nidoran
+1602,nidoran-f,poison,,"Females are more sensitive to smells than males. While foraging, they’ll use their whiskers to check wind direction and stay downwind of predators.",nidoran-f.png,nidoran
+1603,nidoran-m,poison,,"The horn on a male Nidoran’s forehead contains a powerful poison. This is a very cautious Pokémon, always straining its large ears.",nidoran-m.png,nidoran
 1604,nidorina,poison,,The horn on its head has atrophied. It’s thought that this happens so Nidorina’s children won’t get poked while their mother is feeding them.,nidorina.png,nidorina
 1605,nidorina_shiny,poison,,The horn on its head has atrophied. It’s thought that this happens so Nidorina’s children won’t get poked while their mother is feeding them.,nidorina_shiny.png,nidorina
 1606,nidorino,poison,,"With a horn that’s harder than diamond, this Pokémon goes around shattering boulders as it searches for a moon stone.",nidorino.png,nidorino
@@ -2059,7 +2059,7 @@ Unnamed: 0,english_name,primary_type,secondary_type,description,filepath,pokemon
 2095,simisear_shiny,fire,,A flame burns inside its body. It scatters embers from its head and tail to sear its opponents.,simisear_shiny.png,simisear
 2096,sinistea,ghost,,"This Pokémon is said to have been born when a lonely spirit possessed a cold, leftover cup of tea.",sinistea.png,sinistea
 2097,sinistea_shiny,ghost,,"This Pokémon is said to have been born when a lonely spirit possessed a cold, leftover cup of tea.",sinistea_shiny.png,sinistea
-2098,sirfetch'd,fighting,,"Only Farfetch’d that have survived many battles can attain this evolution. When this Pokémon’s leek withers, it will retire from combat.",/home/leo/Desktop/Projeto/dataset/images/sirfetchd.png,sirfetch'd
+2098,sirfetch'd,fighting,,"Only Farfetch’d that have survived many battles can attain this evolution. When this Pokémon’s leek withers, it will retire from combat.",sirfetchd.png,sirfetch'd
 2101,sizzlipede,fire,bug,It stores flammable gas in its body and uses it to generate heat. The yellow sections on its belly get particularly hot.,sizzlipede.png,sizzlipede
 2102,sizzlipede_shiny,fire,bug,It stores flammable gas in its body and uses it to generate heat. The yellow sections on its belly get particularly hot.,sizzlipede_shiny.png,sizzlipede
 2103,skarmory,steel,flying,The pointed feathers of these Pokémon are sharper than swords. Skarmory and Corviknight fight viciously over territory.,skarmory.png,skarmory
@@ -2230,10 +2230,10 @@ Unnamed: 0,english_name,primary_type,secondary_type,description,filepath,pokemon
 2270,tangela_shiny,grass,,"Hidden beneath a tangle of vines that grows nonstop even if the vines are torn off, this Pokémon’s true appearance remains a mystery.",tangela_shiny.png,tangela
 2271,tangrowth,grass,,"Tangrowth has two arms that it can extend as it pleases. Recent research has shown that these arms are, in fact, bundles of vines.",tangrowth.png,tangrowth
 2272,tangrowth_shiny,grass,,"Tangrowth has two arms that it can extend as it pleases. Recent research has shown that these arms are, in fact, bundles of vines.",tangrowth_shiny.png,tangrowth
-2273,tapu bulu,grass,fairy,"Although it’s called a guardian deity, it’s violent enough to crush anyone it sees as an enemy.",/home/leo/Desktop/Projeto/dataset/images/tapu-bulu.png,tapu bulu
-2274,tapu fini,water,fairy,"This guardian deity of Poni Island manipulates water. Because it lives deep within a thick fog, it came to be both feared and revered.",/home/leo/Desktop/Projeto/dataset/images/tapu-fini.png,tapu fini
-2275,tapu koko,electric,fairy,"Although it’s called a guardian deity, if a person or Pokémon puts it in a bad mood, it will become a malevolent deity and attack.",/home/leo/Desktop/Projeto/dataset/images/tapu-koko.png,tapu koko
-2276,tapu lele,psychic,fairy,It heals the wounds of people and Pokémon by sprinkling them with its sparkling scales. This guardian deity is worshiped on Akala.,/home/leo/Desktop/Projeto/dataset/images/tapu-lele.png,tapu lele
+2273,tapu bulu,grass,fairy,"Although it’s called a guardian deity, it’s violent enough to crush anyone it sees as an enemy.",tapu-bulu.png,tapu bulu
+2274,tapu fini,water,fairy,"This guardian deity of Poni Island manipulates water. Because it lives deep within a thick fog, it came to be both feared and revered.",tapu-fini.png,tapu fini
+2275,tapu koko,electric,fairy,"Although it’s called a guardian deity, if a person or Pokémon puts it in a bad mood, it will become a malevolent deity and attack.",tapu-koko.png,tapu koko
+2276,tapu lele,psychic,fairy,It heals the wounds of people and Pokémon by sprinkling them with its sparkling scales. This guardian deity is worshiped on Akala.,tapu-lele.png,tapu lele
 2285,tauros,normal,,"When Tauros begins whipping itself with its tails, it’s a warning that the Pokémon is about to charge with astounding speed.",tauros.png,tauros
 2286,tauros_shiny,normal,,"When Tauros begins whipping itself with its tails, it’s a warning that the Pokémon is about to charge with astounding speed.",tauros_shiny.png,tauros
 2287,teddiursa,normal,,This Pokémon likes to lick its palms that are sweetened by being soaked in honey. Teddiursa concocts its own honey by blending fruits and pollen collected by Beedrill.,teddiursa.png,teddiursa
@@ -2320,7 +2320,7 @@ Unnamed: 0,english_name,primary_type,secondary_type,description,filepath,pokemon
 2368,tympole_shiny,water,,Graceful ripples running across the water’s surface are a sure sign that Tympole are singing in high-pitched voices below.,tympole_shiny.png,tympole
 2369,tynamo,electric,,"While one alone doesn’t have much power, a chain of many Tynamo can be as powerful as lightning.",tynamo.png,tynamo
 2370,tynamo_shiny,electric,,"While one alone doesn’t have much power, a chain of many Tynamo can be as powerful as lightning.",tynamo_shiny.png,tynamo
-2373,type: null,normal,,Rumor has it that the theft of top-secret research notes led to a new instance of this Pokémon being created in the Galar region.,/home/leo/Desktop/Projeto/dataset/images/type-null.png,type: null
+2373,type: null,normal,,Rumor has it that the theft of top-secret research notes led to a new instance of this Pokémon being created in the Galar region.,type-null.png,type: null
 2374,typhlosion,fire,,Typhlosion obscures itself behind a shimmering heat haze that it creates using its intensely hot flames. This Pokémon creates blazing explosive blasts that burn everything to cinders.,typhlosion.png,typhlosion
 2375,typhlosion-hisui,fire,,Typhlosion obscures itself behind a shimmering heat haze that it creates using its intensely hot flames. This Pokémon creates blazing explosive blasts that burn everything to cinders.,typhlosion-hisui.png,typhlosion
 2376,typhlosion-hisui_shiny,fire,,Typhlosion obscures itself behind a shimmering heat haze that it creates using its intensely hot flames. This Pokémon creates blazing explosive blasts that burn everything to cinders.,typhlosion-hisui_shiny.png,typhlosion
