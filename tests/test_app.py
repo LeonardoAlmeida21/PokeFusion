@@ -103,3 +103,22 @@ class AppTests(unittest.TestCase):
             app.button[2].click().run()
             self.assertFalse(app.exception)
             self.assertNotIn("local_catalog", engine.generate_fusion.call_args.kwargs)
+
+    def test_compare_four_keeps_prompt_and_seed(self):
+        module = Mock()
+        engine = module.PokemonGenerator.return_value
+        engine.generate_fusion.return_value = Image.new("RGBA", (96, 96), "teal")
+        self.balanced.is_file.return_value = True
+        with patch.dict("sys.modules", {"src.image_gen": module}):
+            app = AppTest.from_file("app.py", default_timeout=15).run()
+            app.radio[-1].set_value("Compare A–D").run()
+            app.button[2].click().run()
+            self.assertFalse(app.exception)
+            calls = engine.generate_fusion.call_args_list
+            self.assertEqual(len({call.args for call in calls}), 1)
+            self.assertTrue(all(call.kwargs["balanced"] for call in calls))
+            self.assertEqual(
+                [(c.kwargs["use_fusions"], c.kwargs["visual_strength"]) for c in calls],
+                [(False, 0.0), (True, 0.0), (True, 0.45), (False, 0.45)],
+            )
+            self.assertEqual(len(app.get("download_button")), 8)

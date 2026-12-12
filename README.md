@@ -66,7 +66,22 @@ Enable **Use both visual references** to try [IP-Adapter Plus](https://huggingfa
 
 The default server keeps the Stable Diffusion image safety checker active. For a private local session, setting `POKEFUSION_LOCAL_CATALOG=1` before launch exposes a catalog-only checkbox that skips the check by default for fixed prompts. Uncheck it to restore filtering. Custom descriptions always use the checker. A fixed prompt cannot guarantee that every output is appropriate. Keep this option off on public or shared servers.
 
-### What the comparison shows
+### Four-way evaluation
+
+With the balanced adapter installed, select **Compare A–D** to render all four configurations. To try D separately, select **A · Original** and enable IP-Adapter. To try C, select **B · Fusion LoRA** with the balanced weights and enable IP-Adapter. D also works without any local fusion weights.
+
+We tested 50 held-out pairs and two seeds per pair (1863 and 7654) at 50% influence using **A head**. All four configurations used explicit head and body prompts. The optional fusion LoRA was trained on 10,000 distinct fusion drawings and ordered captions, with both directions of the test pairs excluded. IP-Adapter uses the two parent sprites at inference time. The artist references were only used to evaluate these pairs.
+
+| Variant | Additional fusion LoRA | IP-Adapter | Mean reference similarity | Images with separate regions |
+| --- | --- | --- | ---: | ---: |
+| A | Off | Off | 0.6975 | 9/100 |
+| B | On | Off | 0.7022 | 14/100 |
+| C | On | 0.45 | 0.7415 | 13/100 |
+| D | Off | 0.45 | 0.7322 | 7/100 |
+
+Similarity is the cosine between DINOv2-small embeddings of the output and the artist reference on white backgrounds. Compared with A, C and D each had higher average similarity on 39 of 50 pairs. C scored higher than D on 30 pairs. The small gap between C and D does not establish a clear winner. A separate region means a second connected group of at least 20 opaque pixels. Some sprites intentionally have floating parts. Neither measure directly evaluates anatomy or artistic quality.
+
+### What the original gallery shows
 
 The gallery compares [the previous generator](https://github.com/LeonardoAlmeida21/PokeFusion/tree/77a5c76) with **one manually selected design per pair**. Both versions use the same pair, seed and 50% influence, without extra feature prompts. Across these ten pairs, the model's image filter withheld 17 of 40 attempts. Each pair had at least one result. The results describe these ten development examples only.
 
