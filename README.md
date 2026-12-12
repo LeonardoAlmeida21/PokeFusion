@@ -1,12 +1,12 @@
 # PokéFusion
 
-Choose two Pokémon, set their relative influence and download a transparent **96 × 96 PNG**. The app includes regular and shiny sprites. Image generation runs locally on an NVIDIA GPU. Gemini is optional.
+Combine two Pokémon sprites on a local NVIDIA GPU. Compare four designs, steer the result with a short description and download transparent PNGs at **96 × 96** or **288 × 288**. The larger file repeats each pixel exactly three times on each axis.
 
-![Eight pairs with both source sprites, the original output and the new fusion](comparison.png)
+![Ten pairs showing the previous version and a selected new design with its mode and seed](comparison.png)
 
 ## Run locally
 
-Tested with Python 3.12, PyTorch 2.6.0 + CUDA 12.6 and an RTX 4070 Laptop GPU with 8 GB of VRAM. The first fusion downloads the [Stable Diffusion 1.5 weights](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5). The repository already contains the sprite archive and LoRA.
+Tested with Python 3.12 and an RTX 4070 Laptop GPU with 8 GB of VRAM.
 
 ```sh
 git clone https://github.com/LeonardoAlmeida21/PokeFusion.git
@@ -22,37 +22,45 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Try **Charmander × Piplup** at 50% with seed **2028**. Keep the seed fixed while moving the slider to compare the influence of each sprite. A different seed redraws the fusion. The preview is enlarged with nearest-neighbor scaling. The download keeps the original pixel grid.
+The first generation downloads [Stable Diffusion 1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) and [titansteng's Pokémon Sprite PixelArt 768 LoRA, hosted by inmortalkaktus](https://huggingface.co/inmortalkaktus/pokemon-sprite-pixelart-768). The older LoRA in `models/` is retained for earlier experiments.
+
+### Use the detailed references from the comparison
+
+The bundled ZIP covers all 2,665 forms. To reproduce the examples, download [Pokémon Showdown's sprites.zip](https://pokemonshowdown.com/files/resources/sprites.zip) and run this command from the project root, substituting the path to your copy.
+
+```sh
+python -m utils.import_sprites path/to/sprites.zip
+```
+
+The importer copies matching regular and shiny front sprites into `dataset/gen5/`. Restart the app after importing. The local comparison used 2,454 readable Showdown references. The other 211 forms fall back to the original archive. No community fusion sprites are required.
+
+## Try a fusion
+
+Start with **Charmander × Piplup**, 50% influence, seed **2028**. Choose **B head** for the design in the gallery. **Compare all** runs all four methods sequentially with the same seed. On the test GPU, one design usually took 5–6 seconds after loading.
+
+| Design | How the starting image is built |
+| --- | --- |
+| Blend | Mix the source colors before encoding. |
+| A head | Favor A in the upper left and B in the lower right. |
+| B head | Reverse the spatial weighting. |
+| Remix | Combine the encoded sprites uniformly and give the model more freedom to redraw them. |
+
+The spatial bias works best on left-facing Pokémon. It does not locate anatomical landmarks. Both names remain in the prompt at every slider position. Use **Features to emphasize** for short visual cues such as `blue wings, flame tail`. The app samples the centers of the model's 8 × 8 pixel blocks, restores a dark outline and limits the result to 24 visible colors.
+
+### What the comparison shows
+
+The gallery compares [the previous generator](https://github.com/LeonardoAlmeida21/PokeFusion/tree/77a5c76) with **one manually selected design per pair**. Both versions use the same pair, seed and 50% influence, without extra feature prompts. Across these ten pairs, the model's image filter withheld 17 of 40 attempts. Each pair had at least one result. The results describe these ten development examples only.
+
+Some designs still have awkward anatomy or favor one parent too strongly. Arcanine × Gyarados, for example, retains much more of Arcanine. Try another design or a new seed if the output is filtered or the fusion is hard to read.
 
 ### Optional Pokédex entry
 
 Copy `.env.example` to `.env`, set `GOOGLE_API_KEY` and enable **Include Pokédex entry**. Only this option sends the parents' names and Pokédex information to Gemini. Keep the key out of Git.
 
-## How fusion works
-
-1. Read the selected PNGs directly from `dataset/images.zip`. All 2,665 sprites are available, including 43 forms without a separate CSV entry.
-2. Encode both sprites with the Stable Diffusion VAE. At 25% influence, the initial latent is 75% of A plus 25% of B. Both names remain in the prompt, even at the ends of the slider.
-3. Redraw the combined latent with the existing sprite LoRA and a DPM-Solver scheduler. The generator uses 30 scheduled steps and 0.82 strength, giving 24 denoising steps.
-4. Remove the outer background, keep enclosed highlights, fit the creature within 80 × 80 pixels and reduce it to at most 24 visible colors on a transparent 96 × 96 canvas.
-
-## Comparison
-
-The chart shows **all eight held-out pairs**, at 50% influence with seeds 2026–2033 in row order. The original generator from [ae2196a](https://github.com/LeonardoAlmeida21/PokeFusion/tree/ae2196a) used the same SD 1.5 FP16 weights and LoRA, with the PyTorch seed reset before each call. The new generator uses the same seed for that pair. Model loading is excluded from timings.
-
-| Measure | Original | Sprite fusion |
-| --- | ---: | ---: |
-| Median generation time on this GPU | 5.58 s | 2.54 s |
-| Mean similarity to both parents | 0.656 | 0.772 |
-| Mean similarity to the less similar parent | 0.624 | 0.745 |
-
-Similarity is the cosine between [DINOv2-small](https://huggingface.co/facebook/dinov2-small) class-token embeddings. Each sprite was placed on white at 96 × 96 and resized to 224 × 224 without cropping. The lower of the two similarities increased for all eight pairs. Background and framing affect these scores. They cannot establish whether a fusion looks convincing.
-
-Detailed shapes can look busy or lose color, especially Arcanine × Gyarados. Some seeds trigger the model's image filter. If that happens, try a different seed. Results may vary across hardware and library versions.
-
-Run the catalog, rendering and interface tests without loading model weights or contacting Gemini.
+Run the tests without downloading model weights or contacting Gemini.
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-This is an educational fan project. Pokémon and the original sprites belong to their respective rights holders.
+This educational fan project is independent of Pokémon Infinite Fusion. The [community spriting guide](https://hackmd.io/@PIF-Staff/SpritingGuidelines) informed the pixel grid and outline choices. Pokémon and the original sprites belong to their respective rights holders.

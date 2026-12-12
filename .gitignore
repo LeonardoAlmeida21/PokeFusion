@@ -12,3 +12,4 @@ models/**/checkpoint-*/
 results/
 *.log
 .DS_Store
+dataset/gen5/

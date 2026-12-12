@@ -1,5 +1,8 @@
 import csv
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from PIL import Image, ImageDraw
@@ -22,10 +25,10 @@ class SpriteTests(unittest.TestCase):
         self.assertNotEqual(load_sprite("umbreon").tobytes(), load_sprite("umbreon_shiny").tobytes())
 
     def test_transparent_border_and_white_eye(self):
-        image = Image.new("RGB", (512, 512), "white")
+        image = Image.new("RGB", (768, 768), "white")
         draw = ImageDraw.Draw(image)
-        draw.ellipse((50, 80, 450, 480), fill="purple", outline="black", width=8)
-        draw.ellipse((200, 230, 300, 330), fill="white")
+        draw.ellipse((64, 64, 703, 703), fill="purple", outline="black", width=8)
+        draw.ellipse((320, 320, 447, 447), fill="white")
         draw.rectangle((0, 0, 8, 8), fill="black")  # stray pixels
         result = render_sprite(image)
         self.assertEqual(result.size, (96, 96))
@@ -37,4 +40,18 @@ class SpriteTests(unittest.TestCase):
 
     def test_blank_image_is_rejected(self):
         with self.assertRaises(ValueError):
-            render_sprite(Image.new("RGB", (512, 512), "white"))
+            render_sprite(Image.new("RGB", (768, 768), "white"))
+
+    def test_bad_optional_reference_uses_the_archive(self):
+        with TemporaryDirectory() as temp, patch("src.sprites.GEN5", Path(temp)):
+            expected = load_sprite("pikachu")
+            (Path(temp) / "pikachu.png").write_bytes(b"damaged")
+            self.assertEqual(load_sprite("pikachu").tobytes(), expected.tobytes())
+
+    def test_grid_is_not_rescaled_and_outline_is_one_pixel(self):
+        image = Image.new("RGB", (768, 768), "white")
+        ImageDraw.Draw(image).rectangle((160, 80, 399, 639), fill=(242, 165, 52))
+        result = render_sprite(image)
+        self.assertEqual(result.getbbox(), (20, 10, 50, 80))
+        self.assertLess(result.getpixel((20, 30))[0], 125)
+        self.assertEqual(result.getpixel((21, 30)), (242, 165, 52, 255))
